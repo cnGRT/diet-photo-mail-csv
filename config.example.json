@@ -1,0 +1,9 @@
+﻿{
+  "邮箱地址": "你的QQ邮箱@qq.com",
+  "授权码": "QQ邮箱16位IMAP授权码",
+  "IMAP服务器": "imap.qq.com",
+  "饮食主题关键词": "Diet",
+  "方舟APIKey": "火山方舟APIKey",
+  "方舟模型": "doubao-seed-2-2-turbo-261215",
+  "方舟接口": "https://ark.cn-beijing.volces.com/api/v3/chat/completions"
+}

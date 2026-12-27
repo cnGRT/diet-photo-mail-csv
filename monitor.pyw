@@ -1,0 +1,59 @@
+# -*- coding: utf-8 -*-
+"""
+静默常驻监控：每 5 分钟运行一次 diet_mail.py，
+收取邮箱里的 Diet 邮件 → 视觉模型估算营养 → 写入本目录的饮食 CSV。
+用 pythonw 运行，无黑窗口。放到启动文件夹即可开机自启（见 autostart.vbs）。
+"""
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+DIET = BASE / "diet_mail.py"
+PYTHONW = Path(sys.executable)
+LOG = BASE / "运行日志.txt"
+INTERVAL = 300  # 5 分钟
+CHILD_ENV = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+
+
+def log(msg):
+    try:
+        with LOG.open("a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}\n")
+    except Exception:
+        pass
+
+
+def run(script, label):
+    try:
+        result = subprocess.run(
+            [str(PYTHONW), str(script)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            env=CHILD_ENV, timeout=300,
+        )
+        out = (result.stdout or "").strip().replace("\n", " | ")
+        log(f"{label}：{out}")
+        if result.returncode != 0:
+            log(f"{label}出错：" + (result.stderr or "").strip().replace("\n", " | "))
+            return False
+        return True
+    except Exception as e:
+        log(f"{label}异常：{e}")
+        return False
+
+
+def main():
+    log("饮食监控启动")
+    while True:
+        if (BASE / "config.json").exists():
+            ok = run(DIET, "饮食")
+            time.sleep(60 if not ok else INTERVAL)
+        else:
+            log("缺少 config.json，跳过本轮")
+            time.sleep(INTERVAL)
+
+
+if __name__ == "__main__":
+    main()
